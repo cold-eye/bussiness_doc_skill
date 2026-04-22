@@ -1,0 +1,372 @@
+# 合同合规规则定义
+# 本文件定义公司的合同审查标准，包括必备条款、禁止性条款和参数阈值
+# 版本：v1.0
+# 最后更新：2026-04-22
+
+# ============================================
+# 必备条款（Required Clauses）
+# ============================================
+# 所有合同必须包含的条款，缺失则标记为风险
+
+required_clauses:
+  - name: "责任限制条款"
+    description: "必须明确约定责任上限，保护公司免受无限赔偿风险"
+    requirement: "责任上限不低于合同金额的2倍"
+    risk_if_missing: "high"
+    rationale: "无责任上限可能导致公司承担远超合同价值的赔偿，威胁财务安全"
+    check_method: "搜索关键词：责任上限、赔偿限额、liability cap"
+
+  - name: "付款条款"
+    description: "必须明确约定付款金额、时间、条件"
+    requirement: "付款期限不超过60天，大额合同（>10万）需分期付款"
+    risk_if_missing: "high"
+    rationale: "模糊的付款条款易引发争议，影响现金流管理"
+    check_method: "检查是否包含付款金额、付款期限、付款条件"
+
+  - name: "验收标准"
+    description: "项目型合同必须有明确的验收标准和程序"
+    requirement: "验收标准具体、可测量，验收期限明确（建议7-15天）"
+    risk_if_missing: "medium"
+    rationale: "模糊的验收标准易导致验收争议，延误付款和项目交付"
+    check_method: "检查是否包含验收方法、验收标准、验收期限"
+
+  - name: "保密条款"
+    description: "涉及技术或商业信息的合同必须包含保密条款"
+    requirement: "明确保密范围、保密期限（建议合同期+2年）、违约责任"
+    risk_if_missing: "medium"
+    rationale: "缺乏保密条款可能导致商业秘密泄露"
+    check_method: "搜索关键词：保密、confidentiality、商业秘密"
+
+  - name: "争议解决条款"
+    description: "必须明确约定争议解决方式和管辖地"
+    requirement: "管辖地应为我方所在地或双方协商的中立地"
+    risk_if_missing: "high"
+    rationale: "不利的管辖条款增加诉讼成本和执行难度"
+    check_method: "检查管辖法院或仲裁机构的地点"
+
+  - name: "合同生效条件"
+    description: "必须明确合同何时生效"
+    requirement: "生效日期明确，避免'签订后生效'等模糊表述"
+    risk_if_missing: "low"
+    rationale: "模糊的生效条件可能导致合同效力争议"
+    check_method: "检查是否有明确的生效日期或生效条件"
+
+  - name: "知识产权归属"
+    description: "涉及开发、设计等创造性工作的合同必须明确知识产权归属"
+    requirement: "明确成果物归属、背景知识产权处理、使用许可范围"
+    risk_if_missing: "high"
+    rationale: "知识产权归属不明可能导致重大法律纠纷"
+    check_method: "搜索关键词：知识产权、著作权、专利、intellectual property"
+
+# ============================================
+# 禁止性条款（Prohibited Clauses）
+# ============================================
+# 明确禁止出现的条款，出现则标记为高风险
+
+prohibited_clauses:
+  - name: "无限责任"
+    pattern: "无限.*责任|责任.*无限|unlimited.*liability|liability.*unlimited"
+    risk_level: "high"
+    rationale: "无限责任使公司暴露于不可控的财务风险，可能导致破产"
+    example: "乙方对因本合同产生的一切损失承担无限责任"
+    action: "必须修改为有限责任，设定责任上限"
+
+  - name: "单方终止权（仅对方有）"
+    pattern: "甲方.*单方.*终止|甲方.*随时.*终止"
+    risk_level: "high"
+    rationale: "单方终止权使我方投入无法保障，处于被动地位"
+    example: "甲方有权随时单方面终止本合同，无需承担任何责任"
+    action: "要求双方对等的终止权，或约定合理的终止条件和补偿"
+
+  - name: "知识产权无偿转让"
+    pattern: "知识产权.*归.*甲方.*所有|成果.*无偿.*转让|intellectual property.*transfer.*without compensation"
+    risk_level: "high"
+    rationale: "无偿转让知识产权损害公司核心资产"
+    example: "乙方开发的所有成果的知识产权无偿归甲方所有"
+    action: "要求明确知识产权对价，或保留共有权、使用权"
+
+  - name: "排他性竞业限制（过长）"
+    pattern: "不得.*从事.*相关.*行业|禁止.*竞争.*业务"
+    risk_level: "medium"
+    rationale: "过长或过宽的竞业限制影响公司业务发展"
+    example: "合同终止后3年内，乙方不得从事与本合同相关的任何业务"
+    action: "谈判缩短期限（≤2年）或缩小范围（仅限直接竞争产品）"
+    threshold: "竞业期限>24个月为高风险"
+
+  - name: "对方所在地管辖（境外）"
+    pattern: "由.*甲方所在地.*法院.*管辖|governed by.*laws of.*[非中国]"
+    risk_level: "high"
+    rationale: "境外管辖大幅增加诉讼成本，执行困难"
+    example: "本合同争议由美国加州法院管辖，适用加州法律"
+    action: "要求改为我方所在地或双方协商的中立地（如合同签订地）"
+
+  - name: "自动续约（无退出机制）"
+    pattern: "自动续约|automatic renewal"
+    risk_level: "medium"
+    rationale: "无退出机制的自动续约可能导致被迫续约不利合同"
+    example: "本合同到期后自动续约，除非一方提前6个月书面通知"
+    action: "确保有明确的退出通知期（建议≤3个月）"
+
+  - name: "概括性授权"
+    pattern: "甲方有权.*调整|甲方.*单方.*决定|甲方.*解释权"
+    risk_level: "medium"
+    rationale: "概括性授权给对方过大的自由裁量权"
+    example: "本合同最终解释权归甲方所有"
+    action: "要求具体约定变更程序，需双方协商一致"
+
+# ============================================
+# 参数阈值（Parameter Thresholds）
+# ============================================
+# 数值型参数的可接受范围
+
+parameter_thresholds:
+  payment_terms:
+    max_days: 60
+    description: "付款期限最长不超过60天"
+    risk_levels:
+      - range: "0-30"
+        level: "low"
+        description: "优秀的付款条件"
+      - range: "31-60"
+        level: "low"
+        description: "可接受的付款条件"
+      - range: "61-90"
+        level: "medium"
+        description: "较长付款期，需关注现金流"
+      - range: ">90"
+        level: "high"
+        description: "过长付款期，高风险"
+
+  liability_cap:
+    min_multiplier: 2.0
+    description: "责任上限不低于合同金额的2倍"
+    risk_levels:
+      - range: ">=3x"
+        level: "low"
+        description: "充分的责任保护"
+      - range: "2-3x"
+        level: "low"
+        description: "合理的责任上限"
+      - range: "1-2x"
+        level: "medium"
+        description: "责任上限偏低"
+      - range: "<1x"
+        level: "high"
+        description: "责任上限严重不足"
+      - range: "unlimited"
+        level: "high"
+        description: "无限责任，禁止"
+
+  milestone_payment:
+    min_amount_for_milestone: 100000
+    description: "合同金额超过10万元必须分期付款"
+    rationale: "大额一次性付款增加财务风险"
+
+  acceptance_period:
+    recommended_days: "7-15"
+    description: "验收期限建议7-15天"
+    risk_levels:
+      - range: "<7"
+        level: "medium"
+        description: "验收期过短，可能不足以充分测试"
+      - range: "7-15"
+        level: "low"
+        description: "合理的验收期"
+      - range: "16-30"
+        level: "low"
+        description: "较长但可接受的验收期"
+      - range: ">30"
+        level: "medium"
+        description: "验收期过长，延误付款"
+
+  non_compete_period:
+    max_months: 24
+    description: "竞业限制期限最长24个月"
+    risk_levels:
+      - range: "0-12"
+        level: "low"
+        description: "合理的竞业期限"
+      - range: "13-24"
+        level: "medium"
+        description: "较长但可接受的竞业期限"
+      - range: ">24"
+        level: "high"
+        description: "竞业期限过长，限制业务发展"
+
+  confidentiality_period:
+    recommended_years: "contract_term + 2"
+    description: "保密期限建议为合同期+2年"
+    max_years: 5
+    rationale: "过长的保密期限不合理，技术信息通常5年后已过时"
+
+# ============================================
+# 合同类型特定规则（Contract Type Specific Rules）
+# ============================================
+# 不同类型合同的特殊要求
+
+contract_type_rules:
+  software_development:
+    name: "软件开发合同"
+    additional_required_clauses:
+      - "源代码交付条款"
+      - "技术文档交付条款"
+      - "缺陷修复期限（建议90天免费维护）"
+      - "知识产权归属（明确背景技术和新开发技术）"
+    special_checks:
+      - "验收标准必须包含功能测试、性能测试、安全测试"
+      - "必须约定需求变更的处理流程和费用"
+
+  procurement:
+    name: "采购合同"
+    additional_required_clauses:
+      - "质量标准（国标、行标或企标）"
+      - "质保期（建议≥12个月）"
+      - "退换货条款"
+      - "包装运输要求"
+    special_checks:
+      - "必须明确货物规格、型号、数量"
+      - "必须约定交货时间和地点"
+      - "必须约定质量检验方法"
+
+  service_agreement:
+    name: "服务合同"
+    additional_required_clauses:
+      - "服务内容和标准"
+      - "服务时间和地点"
+      - "服务质量考核指标（SLA）"
+      - "人员资质要求"
+    special_checks:
+      - "必须明确服务范围，避免无限扩大"
+      - "必须约定服务不达标的处理（整改、扣款、终止）"
+
+  licensing:
+    name: "许可合同"
+    additional_required_clauses:
+      - "许可范围（独占/排他/普通）"
+      - "许可地域"
+      - "许可期限"
+      - "许可费用和支付方式"
+      - "再许可权限"
+    special_checks:
+      - "必须明确许可的知识产权类型（专利、商标、著作权等）"
+      - "必须约定许可方的权利保证（如不侵犯第三方权利）"
+
+# ============================================
+# 金额分级规则（Amount-Based Rules）
+# ============================================
+# 根据合同金额适用不同的审批和审查标准
+
+amount_based_rules:
+  - range: "0-50000"
+    level: "small"
+    approval_required: "部门负责人"
+    legal_review_required: false
+    special_requirements: []
+
+  - range: "50001-500000"
+    level: "medium"
+    approval_required: "部门负责人 + 财务负责人"
+    legal_review_required: true
+    special_requirements:
+      - "必须有明确的预算批准"
+      - "必须进行BOQ比对（如适用）"
+
+  - range: "500001-5000000"
+    level: "large"
+    approval_required: "部门负责人 + 财务负责人 + 分管副总"
+    legal_review_required: true
+    special_requirements:
+      - "必须有董事会或总经理办公会批准"
+      - "必须进行详细的风险评估"
+      - "必须购买履约保险（如适用）"
+
+  - range: ">5000000"
+    level: "major"
+    approval_required: "董事会"
+    legal_review_required: true
+    special_requirements:
+      - "必须有外部律师审查"
+      - "必须进行尽职调查"
+      - "必须有担保或保函"
+      - "必须购买履约保险"
+
+# ============================================
+# BOQ比对规则（BOQ Comparison Rules）
+# ============================================
+# BOQ偏差的可接受范围
+
+boq_comparison_rules:
+  variance_thresholds:
+    acceptable: 10  # ±10%以内可接受
+    requires_explanation: 20  # 10-20%需要说明原因
+    requires_escalation: 20  # >20%需要升级审批
+
+  variance_levels:
+    - range: "0-10%"
+      level: "low"
+      action: "可接受，正常审批流程"
+      color: "green"
+
+    - range: "10-20%"
+      level: "medium"
+      action: "需要供应商书面说明原因，部门负责人审批"
+      color: "yellow"
+
+    - range: ">20%"
+      level: "high"
+      action: "需要重新谈判或升级至高级管理层审批"
+      color: "red"
+
+  scope_change_handling:
+    new_items: "合同包含BOQ未列项目，需确认是否为范围蔓延"
+    missing_items: "BOQ项目未在合同体现，需确认是否遗漏"
+    spec_downgrade: "规格降低需要相应降价，否则标记为高风险"
+
+# ============================================
+# 行业特定基准（Industry Benchmarks）
+# ============================================
+# 不同行业的常见参数基准
+
+industry_benchmarks:
+  software_industry:
+    typical_payment_terms: "30-50天"
+    typical_warranty_period: "90天免费+1年付费维护"
+    typical_liability_cap: "1-2倍合同金额"
+
+  construction_industry:
+    typical_payment_terms: "进度款+质保金（5-10%）"
+    typical_warranty_period: "1-2年"
+    typical_liability_cap: "合同金额"
+
+  consulting_industry:
+    typical_payment_terms: "月结或季结"
+    typical_warranty_period: "无（服务型）"
+    typical_liability_cap: "已收费用"
+
+# ============================================
+# 自定义规则（Custom Rules）
+# ============================================
+# 根据公司特定需求添加的规则
+
+custom_rules:
+  # 示例：公司特定的审批流程
+  - name: "涉外合同特殊审批"
+    condition: "合同一方为境外主体"
+    requirement: "必须经过法务部门和国际业务部门双重审批"
+    risk_level: "high"
+
+  # 示例：特定供应商的特殊要求
+  - name: "关联方交易披露"
+    condition: "合同对方为关联方"
+    requirement: "必须在合同中披露关联关系，并经过关联交易审批程序"
+    risk_level: "medium"
+
+# ============================================
+# 版本历史（Version History）
+# ============================================
+
+version_history:
+  - version: "1.0"
+    date: "2026-04-22"
+    changes: "初始版本，定义基础合规规则"
+    author: "法务部"
